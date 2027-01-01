@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { event } from "../lib/analytics";
 import AdSlot from "./AdSlot";
-export default function Consent() {
+export default function Consent({ measurementId }: { measurementId: string }) {
   const [choice, set] = useState("pending");
   useEffect(() => {
     try {
@@ -34,7 +34,7 @@ export default function Consent() {
   }, []);
   useEffect(() => {
     if (choice !== "yes") return;
-    const g = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+    const g = measurementId,
       c = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
       a = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
     function load(src: string) {
@@ -44,7 +44,7 @@ export default function Consent() {
       document.head.append(s);
     }
     if (g) {
-      window.dataLayer = [];
+      window.dataLayer ??= [];
       window.gtag = function () {
         window.dataLayer.push(arguments);
       };
@@ -58,7 +58,7 @@ export default function Consent() {
         "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
           a,
       );
-  }, [choice]);
+  }, [choice, measurementId]);
   function choose(v: string) {
     set(v);
     try {

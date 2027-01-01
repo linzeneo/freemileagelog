@@ -56,7 +56,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </div>
         </footer>
-        <Consent />
+        <Consent
+          measurementId={
+            process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ??
+            (process.env.NODE_ENV === "production" ? "G-V3F1P1TS63" : "")
+          }
+        />
       </body>
     </html>
   );
