@@ -57,6 +57,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </footer>
         <Consent
+          clarityId={
+            process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID ??
+            (process.env.NODE_ENV === "production" ? "1020bwvhorv" : "")
+          }
           measurementId={
             process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ??
             (process.env.NODE_ENV === "production" ? "G-V3F1P1TS63" : "")

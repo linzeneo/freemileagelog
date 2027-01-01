@@ -2,7 +2,13 @@
 import { useEffect, useState } from "react";
 import { event } from "../lib/analytics";
 import AdSlot from "./AdSlot";
-export default function Consent({ measurementId }: { measurementId: string }) {
+export default function Consent({
+  measurementId,
+  clarityId,
+}: {
+  measurementId: string;
+  clarityId: string;
+}) {
   const [choice, set] = useState("pending");
   useEffect(() => {
     try {
@@ -35,7 +41,6 @@ export default function Consent({ measurementId }: { measurementId: string }) {
   useEffect(() => {
     if (choice !== "yes") return;
     const g = measurementId,
-      c = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID,
       a = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
     function load(src: string) {
       const s = document.createElement("script");
@@ -52,13 +57,19 @@ export default function Consent({ measurementId }: { measurementId: string }) {
       window.gtag("config", g);
       load("https://www.googletagmanager.com/gtag/js?id=" + g);
     }
-    if (c) load("https://www.clarity.ms/tag/" + c);
+    if (clarityId) {
+      try {
+        load("https://www.clarity.ms/tag/" + encodeURIComponent(clarityId));
+      } catch {
+        // Privacy extensions can prevent insertion of tracking scripts.
+      }
+    }
     if (a)
       load(
         "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
           a,
       );
-  }, [choice, measurementId]);
+  }, [choice, measurementId, clarityId]);
   function choose(v: string) {
     set(v);
     try {
